@@ -40,7 +40,7 @@ const getClient = (id) => {
   });
 }
 
-const getClients = (page, fullName, year, month, IsOrderText = false) => {
+const getClients = (page, fullName, year, month, IsOrderText = false, onlyUnpaid = false) => {
   
   let pageSize = 20;
   if(page==0)
@@ -70,6 +70,9 @@ const getClients = (page, fullName, year, month, IsOrderText = false) => {
   }
   if (month != null) {
     query += '&Month=' + month;
+  }
+  if (onlyUnpaid) {
+    query += '&OnlyUnpaid=true';
   }
 
   return axios

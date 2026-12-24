@@ -48,10 +48,13 @@ import ClientEdit from '../../views/clients/ClientEdit.js'
 import ClientDocuments from '../../views/clients/ClientDocuments.js'
 
 //const fields = ['fullName','email','phone1','genderType','id']
-const fields = ['No','Ad_Soyad','Email','Telefon','Cinsiyet','id']
-
-
 const user = JSON.parse(localStorage.getItem('user'));
+const canSeeCost = user && (user.data.userData.role[0] == "Admin" || user.data.userData.role[0] == "Sekreter");
+const fields = canSeeCost
+  ? ['No','Ad_Soyad','Email','Telefon','Cinsiyet','Ödenmeyen Tutar','id']
+  : ['No','Ad_Soyad','Email','Telefon','Cinsiyet','id']
+
+
 const Clients = () => {
 
   const [page, setPage] = useState(1)
@@ -88,7 +91,7 @@ const Clients = () => {
 
    const sendApi = () =>{
 
-    ClientService.getClients(page, fullName, year, month).then(
+    ClientService.getClients(page, fullName, year, month, false, onlyUnpaid).then(
       (result) => {
         setTotalPage(result.data.totalPage);
         setTotalItem(result.data.totalItem);
@@ -100,7 +103,8 @@ const Clients = () => {
             "Telefon" : element.phone1,
             "Cinsiyet" : element.genderType,
             "id":element.id,
-            "No":element.no
+            "No":element.no,
+            "Ödenmeyen Tutar":element.unpaidAmount
           });
         });
         setClientsData(newClients);
@@ -135,6 +139,7 @@ const Clients = () => {
   const [year, setYear] = useState(null);
 
   const [month, setMonth] = useState(null);
+  const [onlyUnpaid, setOnlyUnpaid] = useState(false);
 
   const fullNameChanged = (value) => {
     setFullName(value)
@@ -154,6 +159,8 @@ const Clients = () => {
   const clear = () => {
     setFullName('');
     setYear('');
+    setMonth('');
+    setOnlyUnpaid(false);
   }
 
   const [editId, setEditId] = useState(null)
@@ -237,6 +244,14 @@ const Clients = () => {
                     <CInput id="text-input" name="text-input"  onChange={(e) => monthChanged(e.target.value)} value={month} />
                     {/* <CFormText>This is a help text</CFormText> */}
                   </CCol>
+                  {canSeeCost && <>
+                  <CCol md="2">
+                    <CLabel htmlFor="only-unpaid">Ödeme Yapmayanlar</CLabel>
+                  </CCol>
+                  <CCol xs="12" md="4">
+                    <input type="checkbox" id="only-unpaid" checked={onlyUnpaid} onChange={(e) => setOnlyUnpaid(e.target.checked)} />
+                  </CCol>
+                  </>}
                 </CFormGroup>
             
               </CForm>
@@ -274,6 +289,12 @@ const Clients = () => {
                   </td>
                 ),
            
+                'Ödenmeyen Tutar':
+                (item) =>(
+                  <td style={item['Ödenmeyen Tutar'] > 0 ? {color: '#e55353', fontWeight: 600} : {}}>
+                      {item['Ödenmeyen Tutar'] > 0 ? Number(item['Ödenmeyen Tutar']).toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ₺' : '-'}
+                  </td>
+                ),
                 'id':
                 (item) => (
                   <td>
@@ -282,7 +303,7 @@ const Clients = () => {
                       <CButton color="secondary" onClick={() => onClickEdit(!showEdit, item.id)}>{user.data.userData.role[0] =="Admin"?"Düzenle":"Detay"}</CButton>}
 
 
-                      <CButton color="secondary" onClick={() => onClickDocuments(!showDocuments, item.Ad_Soyad + "-" + item.id)}>Dosyalar</CButton>
+                      <CButton color="secondary" onClick={() => onClickDocuments(!showDocuments, item.id)}>Dosyalar</CButton>
                       { (user.data.userData.role[0] =="Admin") && 
                       <CButton color="secondary" onClick={() => onClickDelete(!showDelete,item.id)}>Sil</CButton>}
                     </CButtonGroup>

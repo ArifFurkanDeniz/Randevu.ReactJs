@@ -1,0 +1,78 @@
+name: Frontend CI/CD
+
+# PR'larda ve master dışındaki push'larda yalnızca derler.
+# master'a push'ta (veya elle çalıştırınca) derleyip FTP ile sunucuya yükler.
+#
+# Gerekli secrets : FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
+# Gerekli variable: FTP_TARGET_DIR  (sitenin sunucudaki klasörü, ör. /httpdocs)
+# İsteğe bağlı    : REACT_APP_API_ROOT (boşsa koddaki https://qrandevu.com/service/api/ kullanılır)
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
+
+      - name: Build (production)
+        run: npm run build
+        env:
+          REACT_APP_API_ROOT: ${{ vars.REACT_APP_API_ROOT }}
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: ./build
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: ./build
+
+      - name: Deploy via FTP (lftp)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          TARGET: ${{ vars.FTP_TARGET_DIR }}
+        run: |
+          if [ -z "$TARGET" ] || [ -z "$FTP_SERVER" ]; then
+            echo "❌ FTP_TARGET_DIR variable'ı veya FTP secrets tanımlı değil."; exit 1
+          fi
+          sudo apt-get install -y lftp
+          # Site kökünde duran API (service/), yüklenen belgeler (randevu-files/) ve sunucu ayarları silinmez.
+          lftp -c "set ssl:verify-certificate no; set ftp:ssl-allow yes; set ftp:use-site-chmod no;
+            open -u '$FTP_USERNAME','$FTP_PASSWORD' '$FTP_SERVER';
+            mirror -R --delete --verbose \
+              --exclude-glob 'service/' \
+              --exclude-glob 'randevu-files/' \
+              --exclude-glob 'web.config' \
+              --exclude-glob '.well-known/' \
+              ./build/ '$TARGET/';
+            bye;"
