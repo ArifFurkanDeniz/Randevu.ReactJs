@@ -68,7 +68,7 @@ jobs:
           sudo apt-get install -y lftp
           # --delete YOK: httpdocs'ta deploy dışı klasörler (yedekler vb.) olabilir, hiçbir şey silinmez.
           # Eski hash'li static dosyalar birikir ama zararsızdır.
-          lftp -c "set ssl:verify-certificate no; set net:max-retries 2; set net:reconnect-interval-base 5; set net:timeout 30; set ftp:ssl-allow yes; set ftp:use-site-chmod no; set ftp:use-mdtm no; set ftp:use-site-utime no; set ftp:use-site-utime2 no;
+          lftp -c "set ssl:verify-certificate no; set net:max-retries 10; set net:reconnect-interval-base 30; set net:reconnect-interval-multiplier 1; set net:timeout 30; set ftp:ssl-allow yes; set ftp:use-site-chmod no; set ftp:use-mdtm no; set ftp:use-site-utime no; set ftp:use-site-utime2 no;
             open -u '$FTP_USERNAME','$FTP_PASSWORD' '$FTP_SERVER';
             mirror -R --no-perms --verbose \
               --exclude-glob 'service/' \
