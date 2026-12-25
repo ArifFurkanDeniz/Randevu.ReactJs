@@ -67,7 +67,8 @@ jobs:
           fi
           sudo apt-get install -y lftp
           # Site kökünde duran API (service/), yüklenen belgeler (randevu-files/) ve sunucu ayarları silinmez.
-          lftp -c "set ssl:verify-certificate no; set net:max-retries 2; set net:reconnect-interval-base 5; set net:timeout 30; set ftp:ssl-allow yes; set ftp:use-site-chmod no;
+          lftp -c "set ssl:verify-certificate no; set net:max-retries 2; set net:reconnect-interval-base 5; set net:timeout 30; set ftp:ssl-allow yes; set ftp:use-site-chmod no; set ftp:use-mdtm no; set ftp:use-site-utime no; set ftp:use-site-utime2 no; set ftp:use-mfmt no;
+            debug -t 3;
             open -u '$FTP_USERNAME','$FTP_PASSWORD' '$FTP_SERVER';
             mirror -R --delete --verbose \
               --exclude-glob 'service/' \
