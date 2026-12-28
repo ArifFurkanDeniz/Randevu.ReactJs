@@ -520,7 +520,7 @@ today2 = yyyy + '-' + mm + '-' + dd ;
               striped
               bordered
               size="sm"
-              // itemsPerPage={2}
+              itemsPerPage={100000}
               // pagination
               scopedSlots={{
    
@@ -587,7 +587,7 @@ today2 = yyyy + '-' + mm + '-' + dd ;
               striped
               bordered
               size="sm"
-              // itemsPerPage={2}
+              itemsPerPage={100000}
               // pagination
             />
                  

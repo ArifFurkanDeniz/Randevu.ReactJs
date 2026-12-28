@@ -119,7 +119,7 @@ const onClickHtml = (modal, guid) =>{
               striped
               bordered
               size="sm"
-              // itemsPerPage={2}
+              itemsPerPage={100000}
               // pagination
               scopedSlots={{
                 'Guid':

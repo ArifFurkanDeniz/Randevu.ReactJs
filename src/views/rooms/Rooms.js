@@ -210,6 +210,7 @@ const Rooms = () => {
 
             <CCardBody>
             <CDataTable
+              itemsPerPage={100000}
               items={RoomsData}
               fields={fields}
               hover

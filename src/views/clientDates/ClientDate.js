@@ -200,7 +200,7 @@ const ClientDates = (data) => {
               striped
               bordered
               size="sm"
-              // itemsPerPage={2}
+              itemsPerPage={100000}
               // pagination
               scopedSlots={{
    

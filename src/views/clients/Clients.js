@@ -275,6 +275,7 @@ const Clients = () => {
             </CCardHeader>
             <CCardBody>
             <CDataTable
+              itemsPerPage={100000}
               items={ClientsData}
               fields={fields}
               hover
